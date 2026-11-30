@@ -122,7 +122,8 @@ if ! BUILD_DATE="$(date -u -r "${SOURCE_DATE_EPOCH}" +%Y-%m-%dT%H:%M:%SZ 2>/dev/
 	BUILD_DATE="$(date -u -d "@${SOURCE_DATE_EPOCH}" +%Y-%m-%dT%H:%M:%SZ)"
 fi
 
-JOB_NAME="build-$(printf '%s' "${TAG}" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9.-]/-/g')"
+IMAGE_SHORT="$(printf '%s' "${IMAGE}" | sed -e 's|.*/||' | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9.-]/-/g')"
+JOB_NAME="build-${IMAGE_SHORT}-$(printf '%s' "${TAG}" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9.-]/-/g')"
 # A Job name is a DNS label: truncation can leave a trailing '-' or '.', which
 # the API server rejects as an invalid name.
 JOB_NAME="$(printf '%s' "${JOB_NAME:0:63}" | sed -e 's/[.-]*$//')"
