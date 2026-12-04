@@ -1,0 +1,63 @@
+version: 2
+
+project_name: a2a-worker-controller
+
+builds:
+  - id: a2a-worker-controller
+    binary: a2a-worker-controller
+    main: .
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+
+archives:
+  - id: a2a-worker-controller
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: bborbe
+    name: a2a-worker-controller
+
+  # `mode` governs the release NOTES only. This workflow is triggered by
+  # `release: published`, so the Release already exists with notes from the
+  # auto-release step. Keep them; `append` would stack goreleaser's generated
+  # commit list underneath on every run.
+  mode: keep-existing
+
+  # Retry safety. Assets upload before the cask step, so a run that fails at
+  # the cask leaves them behind and the next attempt dies with
+  # `422 Validation Failed [Code:already_exists]` until they are deleted by hand.
+  # This makes goreleaser delete and re-upload on 422.
+  replace_existing_artifacts: true
+
+homebrew_casks:
+  - name: a2a-worker-controller
+    description: "A2A worker controller: spawns and drives agent worker containers"
+    homepage: "https://github.com/bborbe/a2a-worker-controller"
+    repository:
+      owner: bborbe
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    commit_author:
+      name: goreleaser-bot
+      email: goreleaser@benjamin-borbe.de
+    # The binary is unsigned; strip the download quarantine so it runs without a
+    # Gatekeeper "unidentified developer" prompt on first use.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/a2a-worker-controller"], must_succeed: false
+          end
