@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## v0.26.0
 
 - feat: publish as a Homebrew cask from a GoReleaser release
 
