@@ -10,8 +10,8 @@ github.com/bborbe/collection v1.21.10 h1:t72G1C3bEgXIghj/x9QZzg++smP9DwQKmZlofXT
 github.com/bborbe/collection v1.21.10/go.mod h1:+KqprnSTOuwxSbeQ7z7TtWUtBgBsilSl1tNdb6JmonU=
 github.com/bborbe/errors v1.7.1 h1:/noxWpxSsRwPx3W6bkAHArPZIoIas7Vm4uwZgP8vyyo=
 github.com/bborbe/errors v1.7.1/go.mod h1:+E6qAPGkKK+ZOTRh7+a8OFDtqvFiQwg0BUmXZvTdKag=
-github.com/bborbe/http v1.28.3 h1:gYqWU4Xmo+Y6Zvt5w8Hd3CTzjCpPvyCjbjS6VhFBKgQ=
-github.com/bborbe/http v1.28.3/go.mod h1:6dwkrpePGgAvj6dDwdre4v/i6LkIdkaMVzozt5DafVc=
+github.com/bborbe/http v1.29.0 h1:K3wRuhJi+DmU8ryp1MFkSojVdu8pcjncik+PvneGvk8=
+github.com/bborbe/http v1.29.0/go.mod h1:6dwkrpePGgAvj6dDwdre4v/i6LkIdkaMVzozt5DafVc=
 github.com/bborbe/k8s v1.17.0 h1:7nTWNQN2cjiWc7jJfNYNzrGvzgI5W5eC+bsBRpKNm80=
 github.com/bborbe/k8s v1.17.0/go.mod h1:hNq3Smz11pjRCDMvpxsbw3UUdddt+6NskC7wA6KCsfg=
 github.com/bborbe/kv v1.21.32 h1:YEDrSUCt74IOT399rCY0fhWIWFgbw38ED6M4yWXQeoY=

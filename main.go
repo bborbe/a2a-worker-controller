@@ -173,6 +173,11 @@ func (a *application) createHTTPServer() run.Func {
 			router.Path(a2amcp.Path).Handler(mcpHandler)
 		}
 
+		// Profiling, mounted before the bearer wrap below so it inherits that gate:
+		// reachable with the token, 401 without. The wrap is unconditional and the
+		// token is required, so this surface can never be served unauthenticated.
+		libhttp.RegisterPprof(router)
+
 		// The gate wraps the whole router, so /a2a and every route registered after this
 		// point are covered by construction rather than by remembering to add it. It is
 		// built from a required token, so a controller that cannot authenticate refuses to
