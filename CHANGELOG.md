@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+- feat: **serve the profiling endpoints, gated by the existing bearer wrap.** `libhttp.RegisterPprof(router)` mounts `/debug/pprof/` before the whole-router `NewAuthToken(...).Wrap`, so the surface is reachable with the token and answers `401` without it. The wrap is unconditional and `A2AAuthToken` is `required:"true"`, so a controller that cannot authenticate refuses to start rather than serving pprof unauthenticated. Bumps `github.com/bborbe/http` to v1.29.0.
+
 ## v0.26.0
 
 - feat: publish as a Homebrew cask from a GoReleaser release

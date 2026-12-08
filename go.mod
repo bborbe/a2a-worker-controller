@@ -6,7 +6,7 @@ require (
 	github.com/a2aproject/a2a-go/v2 v2.9.0
 	github.com/bborbe/agent-task-executor v0.72.2
 	github.com/bborbe/errors v1.7.1
-	github.com/bborbe/http v1.28.3
+	github.com/bborbe/http v1.29.0
 	github.com/bborbe/log v1.7.11
 	github.com/bborbe/metrics v0.6.16
 	github.com/bborbe/run v1.13.0
