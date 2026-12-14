@@ -24,9 +24,9 @@ On the operator's Mac the controller runs as the LaunchAgent `com.bborbe.a2a-wor
 make install
 ```
 
-It builds to `~/.local/bin/a2a-worker-controller.new`, signs it with the `bborbe local codesign` keychain identity, verifies it, moves it into place, sets `ThrottleInterval` 30 and `SoftResourceLimits.NumberOfFiles` 4096 on the plist, and reloads the job with `bootout` + `bootstrap`.
+It builds to `~/.local/bin/a2a-worker-controller.new`, moves it into place, sets `ThrottleInterval` 30 and `SoftResourceLimits.NumberOfFiles` 4096 on the plist, and reloads the job with `bootout` + `bootstrap`.
 
-⚠️ Never `cp` a new build over the installed binary. Overwriting the signed file in place gets the next exec killed with `SIGKILL (Code Signature Invalid)`, and under `KeepAlive` that becomes a crash loop.
+⚠️ Never `cp` a new build over the installed binary. Overwriting the file in place gets the next exec killed with `SIGKILL (Code Signature Invalid)`, and under `KeepAlive` that becomes a crash loop.
 
 ## Configure
 

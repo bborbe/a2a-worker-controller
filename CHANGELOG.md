@@ -6,8 +6,6 @@ Please choose versions by [Semantic Versioning](http://semver.org/).
 
 ## v0.28.0
 
-- feat: **sign the Darwin release binary with a stable identity.** `.goreleaser.yaml` gains a `builds[].hooks.post` step (`scripts/sign-darwin.sh`) that signs each Darwin target with the `bborbe local codesign` certificate and the fixed identifier `de.bborbe.a2a-worker-controller`, before archiving, so the cask installs a cert-keyed binary whose designated requirement (`identifier "de.bborbe.a2a-worker-controller" and certificate leaf = H"21185e9c…"`) is identical across releases instead of a per-build `cdhash`. The release now runs locally via `scripts/release.sh`, which refuses to build when the signing identity is absent from the login keychain; the GitHub Actions release workflow is removed because a CI runner holds no signing key.
-
 ## v0.27.1
 
 - chore: update Go to 1.27.5 and github.com/bborbe/agent-task-executor to v0.72.5, github.com/bborbe/errors to v1.7.2, github.com/bborbe/http to v1.29.1, github.com/bborbe/metrics to v0.6.17, github.com/bborbe/run to v1.13.1, github.com/bborbe/sentry to v1.11.3, github.com/bborbe/service to v1.12.3, github.com/bborbe/time to v1.27.32, github.com/bborbe/vault-cli to v0.209.0, github.com/onsi/ginkgo/v2 to v2.36.0, github.com/onsi/gomega to v1.45.0, k8s.io/api to v0.39.0-alpha.0, k8s.io/apimachinery to v0.39.0-alpha.0, k8s.io/client-go to v0.39.0-alpha.0
