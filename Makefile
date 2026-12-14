@@ -25,36 +25,19 @@ deps:
 	go install github.com/onsi/ginkgo/v2/ginkgo@v2.25.3
 	sudo port install trivy
 
-# Builds the local launchd binary, signs it with a stable local identity, and
-# moves it into place, then enforces the launchd baseline and reloads the job.
-#
-# Never `cp` a new build over the installed binary. Overwriting a signed binary
-# in place leaves macOS holding the old file's code-signature state, so the next
-# exec is killed with `SIGKILL (Code Signature Invalid)`; under KeepAlive that
-# becomes a crash loop. That is what preceded the 2026-10-17 kernel panic. Here
-# the binary is built and signed at a staging path, verified, and only then
-# `mv`ed over the target (a new file, not an overwrite). The fixed identity and
-# identifier also keep the TCC grant across rebuilds.
+# Builds the local launchd binary and moves it into place, then enforces the
+# launchd baseline and reloads the job.
 #
 # The package (`.`) is built, never `main.go`, so the binary keeps its VCS stamp.
-# CODESIGN_IDENTITY must exist in the login keychain
-# (`security find-identity -p codesigning`).
-CODESIGN_IDENTITY ?= bborbe local codesign
-CODESIGN_ID ?= de.bborbe.a2a-worker-controller
 INSTALL_BIN ?= $(HOME)/.local/bin/a2a-worker-controller
 LAUNCHD_LABEL ?= com.bborbe.a2a-worker-controller
 LAUNCHD_PLIST ?= $(HOME)/Library/LaunchAgents/$(LAUNCHD_LABEL).plist
 
 .PHONY: install
 install:
-	@security find-identity -p codesigning | grep -qF '"$(CODESIGN_IDENTITY)"' \
-		|| { echo "codesign identity '$(CODESIGN_IDENTITY)' not in keychain; check: security find-identity -p codesigning" >&2; exit 1; }
 	@test -f "$(LAUNCHD_PLIST)" || { echo "plist not installed: $(LAUNCHD_PLIST)" >&2; exit 1; }
 	mkdir -p "$(dir $(INSTALL_BIN))"
 	go build -o "$(INSTALL_BIN).new" .
-	codesign -f -s "$(CODESIGN_IDENTITY)" -i $(CODESIGN_ID) "$(INSTALL_BIN).new"
-	codesign --verify --strict "$(INSTALL_BIN).new"
-	codesign -d -r- "$(INSTALL_BIN).new" 2>&1 | grep -q 'identifier "$(CODESIGN_ID)" and certificate leaf = H"'
 	mv -f "$(INSTALL_BIN).new" "$(INSTALL_BIN)"
 	$(MAKE) launchd-baseline
 	$(MAKE) launchd-reload
