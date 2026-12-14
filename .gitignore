@@ -8,6 +8,7 @@
 /.update-logs/
 /CLAUDE.md
 /data
+/dist
 /vendor
 gha-creds-*.json
 /.crush
