@@ -30,7 +30,7 @@ deps:
 #
 # The package (`.`) is built, never `main.go`, so the binary keeps its VCS stamp.
 INSTALL_BIN ?= $(HOME)/.local/bin/a2a-worker-controller
-LAUNCHD_LABEL ?= com.bborbe.a2a-worker-controller
+LAUNCHD_LABEL ?= com.github.bborbe.a2a-worker-controller
 LAUNCHD_PLIST ?= $(HOME)/Library/LaunchAgents/$(LAUNCHD_LABEL).plist
 
 .PHONY: install
