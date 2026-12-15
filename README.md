@@ -18,7 +18,7 @@ go install github.com/bborbe/a2a-worker-controller@latest
 
 ### Local launchd service
 
-On the operator's Mac the controller runs as the LaunchAgent `com.bborbe.a2a-worker-controller`. Its plist is hand-installed and runs the TeamVault wrapper `~/.local/bin/a2a-worker-controller.sh`, which execs `~/.local/bin/a2a-worker-controller`. To install or update the binary:
+On the operator's Mac the controller runs as the LaunchAgent `com.github.bborbe.a2a-worker-controller`. Its plist is hand-installed and runs the TeamVault wrapper `~/.local/bin/a2a-worker-controller.sh`, which execs `~/.local/bin/a2a-worker-controller`. To install or update the binary:
 
 ```bash
 make install
