@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+- docs: name the new vaults folder in the mounts comment
+
 ## v0.28.0
 
 ## v0.27.1

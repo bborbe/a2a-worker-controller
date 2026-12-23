@@ -26,7 +26,7 @@ const MountNotAllowedPrefix = "mount_not_allowed: "
 type MountAllowlist []string
 
 // ParseMountAllowlist parses the comma-separated absolute host-path list the MOUNT_ALLOW
-// setting takes (`/Users/bborbe/Documents/Obsidian/private-personal,/srv/data`). A malformed
+// setting takes (`$HOME/vaults/private-personal,/srv/data`). A malformed
 // entry is refused rather than skipped, matching ParseEgressDestinations and for the same
 // reason: a dropped entry silently denies a path the operator meant to allow, and the operator
 // discovers it only when a worker cannot reach its vault.
