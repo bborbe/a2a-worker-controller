@@ -23,6 +23,7 @@ require (
 	k8s.io/api v0.39.0-alpha.0
 	k8s.io/apimachinery v0.39.0-alpha.0
 	k8s.io/client-go v0.39.0-alpha.0
+	sigs.k8s.io/gateway-api v1.7.1
 )
 
 require (

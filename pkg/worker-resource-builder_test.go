@@ -14,6 +14,7 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 
 	"github.com/bborbe/a2a-worker-controller/pkg"
 )
@@ -286,6 +287,65 @@ var _ = Describe("WorkerResourceBuilder", func() {
 			Expect(ingress.Annotations).To(HaveKeyWithValue(
 				"traefik.ingress.kubernetes.io/router.tls", "true",
 			))
+		})
+	})
+
+	Describe("HTTPRouteEnabled", func() {
+		It("is false until a worker gateway is configured", func() {
+			Expect(builder.HTTPRouteEnabled()).To(BeFalse())
+		})
+
+		It("is true once a worker gateway is named", func() {
+			config := testKubernetesConfig()
+			config.WorkerGatewayName = "gateway-gke-private"
+			Expect(pkg.NewWorkerResourceBuilder(config).HTTPRouteEnabled()).To(BeTrue())
+		})
+	})
+
+	Describe("BuildHTTPRoute", func() {
+		It("exposes the worker on its own host through the configured gateway", func() {
+			config := testKubernetesConfig()
+			config.WorkerGatewayName = "gateway-gke-private"
+			config.WorkerGatewayNamespace = "gateway-gke"
+			gatewayBuilder := pkg.NewWorkerResourceBuilder(config)
+			route := gatewayBuilder.BuildHTTPRoute(storedWorkerConfig(gatewayBuilder))
+			host := "a2a-worker-abcd." + testIngressDomain
+			Expect(route.Spec.ParentRefs).To(HaveLen(1))
+			Expect(*route.Spec.ParentRefs[0].Group).To(Equal(
+				gatewayv1.Group("gateway.networking.k8s.io"),
+			))
+			Expect(*route.Spec.ParentRefs[0].Kind).To(Equal(gatewayv1.Kind("Gateway")))
+			Expect(route.Spec.ParentRefs[0].Name).To(Equal(
+				gatewayv1.ObjectName("gateway-gke-private"),
+			))
+			Expect(*route.Spec.ParentRefs[0].Namespace).To(Equal(
+				gatewayv1.Namespace("gateway-gke"),
+			))
+			Expect(route.Spec.Hostnames).To(Equal([]gatewayv1.Hostname{gatewayv1.Hostname(host)}))
+			Expect(route.Spec.Rules).To(HaveLen(1))
+			Expect(route.Spec.Rules[0].Matches).To(HaveLen(1))
+			Expect(*route.Spec.Rules[0].Matches[0].Path.Type).To(Equal(
+				gatewayv1.PathMatchPathPrefix,
+			))
+			Expect(*route.Spec.Rules[0].Matches[0].Path.Value).To(Equal("/"))
+			Expect(route.Spec.Rules[0].BackendRefs).To(HaveLen(1))
+			Expect(route.Spec.Rules[0].BackendRefs[0].Name).To(Equal(
+				gatewayv1.ObjectName("a2a-worker-abcd"),
+			))
+			Expect(*route.Spec.Rules[0].BackendRefs[0].Port).To(Equal(gatewayv1.PortNumber(9090)))
+			owners := route.GetOwnerReferences()
+			Expect(owners).To(HaveLen(1))
+			Expect(owners[0].Kind).To(Equal("Config"))
+			Expect(owners[0].Name).To(Equal("a2a-worker-abcd"))
+		})
+
+		It("leaves the namespace unset when the gateway is in the worker namespace", func() {
+			config := testKubernetesConfig()
+			config.WorkerGatewayName = "gateway-gke-private"
+			gatewayBuilder := pkg.NewWorkerResourceBuilder(config)
+			route := gatewayBuilder.BuildHTTPRoute(storedWorkerConfig(gatewayBuilder))
+			Expect(route.Spec.ParentRefs).To(HaveLen(1))
+			Expect(route.Spec.ParentRefs[0].Namespace).To(BeNil())
 		})
 	})
 

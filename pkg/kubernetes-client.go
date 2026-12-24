@@ -13,9 +13,24 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
+
+// httpRouteResource identifies the Gateway API HTTPRoute resource for the dynamic client.
+// The gateway-api module's generated clientset pulls its applyconfiguration package, which
+// pins an older structured-merge-diff than this repo's k8s.io version — so the route goes
+// through the dynamic client with the gateway-api types as the checked Go shape.
+var httpRouteResource = schema.GroupVersionResource{
+	Group:    "gateway.networking.k8s.io",
+	Version:  "v1",
+	Resource: "httproutes",
+}
 
 // kubernetesClient is the KubernetesClient backed by client-go. Config is the agent
 // executor's own custom resource, so it goes through that repo's generated typed clientset
@@ -24,6 +39,7 @@ import (
 type kubernetesClient struct {
 	agents    versioned.Interface
 	clientset kubernetes.Interface
+	dynamic   dynamic.Interface
 	namespace string
 }
 
@@ -45,7 +61,16 @@ func NewInClusterKubernetesClient(ctx context.Context, namespace string) (Kubern
 	if err != nil {
 		return nil, errors.Wrap(ctx, err, "create clientset failed")
 	}
-	return &kubernetesClient{agents: agents, clientset: clientset, namespace: namespace}, nil
+	gateways, err := dynamic.NewForConfig(config)
+	if err != nil {
+		return nil, errors.Wrap(ctx, err, "create dynamic client failed")
+	}
+	return &kubernetesClient{
+		agents:    agents,
+		clientset: clientset,
+		dynamic:   gateways,
+		namespace: namespace,
+	}, nil
 }
 
 // GetConfig returns the named Config.
@@ -133,6 +158,20 @@ func (c *kubernetesClient) CreateIngress(ctx context.Context, ingress *networkin
 		Ingresses(c.namespace).
 		Create(ctx, ingress, metav1.CreateOptions{}); err != nil {
 		return errors.Wrapf(ctx, err, "create ingress %s failed", ingress.Name)
+	}
+	return nil
+}
+
+// CreateHTTPRoute creates a Gateway API HTTPRoute through the dynamic client.
+func (c *kubernetesClient) CreateHTTPRoute(ctx context.Context, route *gatewayv1.HTTPRoute) error {
+	object, err := runtime.DefaultUnstructuredConverter.ToUnstructured(route)
+	if err != nil {
+		return errors.Wrapf(ctx, err, "convert httproute %s failed", route.Name)
+	}
+	if _, err := c.dynamic.Resource(httpRouteResource).
+		Namespace(c.namespace).
+		Create(ctx, &unstructured.Unstructured{Object: object}, metav1.CreateOptions{}); err != nil {
+		return errors.Wrapf(ctx, err, "create httproute %s failed", route.Name)
 	}
 	return nil
 }

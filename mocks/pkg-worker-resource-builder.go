@@ -6,8 +6,9 @@ import (
 
 	"github.com/bborbe/a2a-worker-controller/pkg"
 	v1 "github.com/bborbe/agent-task-executor/k8s/apis/agent.benjamin-borbe.de/v1"
-	v1b "k8s.io/api/core/v1"
-	v1a "k8s.io/api/networking/v1"
+	v1c "k8s.io/api/core/v1"
+	v1b "k8s.io/api/networking/v1"
+	v1a "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 type PkgWorkerResourceBuilder struct {
@@ -35,52 +36,73 @@ type PkgWorkerResourceBuilder struct {
 	buildConfigReturnsOnCall map[int]struct {
 		result1 *v1.Config
 	}
-	BuildIngressStub        func(v1.Config) *v1a.Ingress
+	BuildHTTPRouteStub        func(v1.Config) *v1a.HTTPRoute
+	buildHTTPRouteMutex       sync.RWMutex
+	buildHTTPRouteArgsForCall []struct {
+		arg1 v1.Config
+	}
+	buildHTTPRouteReturns struct {
+		result1 *v1a.HTTPRoute
+	}
+	buildHTTPRouteReturnsOnCall map[int]struct {
+		result1 *v1a.HTTPRoute
+	}
+	BuildIngressStub        func(v1.Config) *v1b.Ingress
 	buildIngressMutex       sync.RWMutex
 	buildIngressArgsForCall []struct {
 		arg1 v1.Config
 	}
 	buildIngressReturns struct {
-		result1 *v1a.Ingress
+		result1 *v1b.Ingress
 	}
 	buildIngressReturnsOnCall map[int]struct {
-		result1 *v1a.Ingress
+		result1 *v1b.Ingress
 	}
-	BuildNetworkPolicyStub        func(v1.Config) *v1a.NetworkPolicy
+	BuildNetworkPolicyStub        func(v1.Config) *v1b.NetworkPolicy
 	buildNetworkPolicyMutex       sync.RWMutex
 	buildNetworkPolicyArgsForCall []struct {
 		arg1 v1.Config
 	}
 	buildNetworkPolicyReturns struct {
-		result1 *v1a.NetworkPolicy
+		result1 *v1b.NetworkPolicy
 	}
 	buildNetworkPolicyReturnsOnCall map[int]struct {
-		result1 *v1a.NetworkPolicy
+		result1 *v1b.NetworkPolicy
 	}
-	BuildSecretStub        func(v1.Config, v1b.Secret, string, []pkg.ResolvedSecret) *v1b.Secret
+	BuildSecretStub        func(v1.Config, v1c.Secret, string, []pkg.ResolvedSecret) *v1c.Secret
 	buildSecretMutex       sync.RWMutex
 	buildSecretArgsForCall []struct {
 		arg1 v1.Config
-		arg2 v1b.Secret
+		arg2 v1c.Secret
 		arg3 string
 		arg4 []pkg.ResolvedSecret
 	}
 	buildSecretReturns struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 	}
 	buildSecretReturnsOnCall map[int]struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 	}
-	BuildServiceStub        func(v1.Config) *v1b.Service
+	BuildServiceStub        func(v1.Config) *v1c.Service
 	buildServiceMutex       sync.RWMutex
 	buildServiceArgsForCall []struct {
 		arg1 v1.Config
 	}
 	buildServiceReturns struct {
-		result1 *v1b.Service
+		result1 *v1c.Service
 	}
 	buildServiceReturnsOnCall map[int]struct {
-		result1 *v1b.Service
+		result1 *v1c.Service
+	}
+	HTTPRouteEnabledStub        func() bool
+	hTTPRouteEnabledMutex       sync.RWMutex
+	hTTPRouteEnabledArgsForCall []struct {
+	}
+	hTTPRouteEnabledReturns struct {
+		result1 bool
+	}
+	hTTPRouteEnabledReturnsOnCall map[int]struct {
+		result1 bool
 	}
 	invocations      map[string][][]interface{}
 	invocationsMutex sync.RWMutex
@@ -210,7 +232,68 @@ func (fake *PkgWorkerResourceBuilder) BuildConfigReturnsOnCall(i int, result1 *v
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildIngress(arg1 v1.Config) *v1a.Ingress {
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRoute(arg1 v1.Config) *v1a.HTTPRoute {
+	fake.buildHTTPRouteMutex.Lock()
+	ret, specificReturn := fake.buildHTTPRouteReturnsOnCall[len(fake.buildHTTPRouteArgsForCall)]
+	fake.buildHTTPRouteArgsForCall = append(fake.buildHTTPRouteArgsForCall, struct {
+		arg1 v1.Config
+	}{arg1})
+	stub := fake.BuildHTTPRouteStub
+	fakeReturns := fake.buildHTTPRouteReturns
+	fake.recordInvocation("BuildHTTPRoute", []interface{}{arg1})
+	fake.buildHTTPRouteMutex.Unlock()
+	if stub != nil {
+		return stub(arg1)
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteCallCount() int {
+	fake.buildHTTPRouteMutex.RLock()
+	defer fake.buildHTTPRouteMutex.RUnlock()
+	return len(fake.buildHTTPRouteArgsForCall)
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteCalls(stub func(v1.Config) *v1a.HTTPRoute) {
+	fake.buildHTTPRouteMutex.Lock()
+	defer fake.buildHTTPRouteMutex.Unlock()
+	fake.BuildHTTPRouteStub = stub
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteArgsForCall(i int) v1.Config {
+	fake.buildHTTPRouteMutex.RLock()
+	defer fake.buildHTTPRouteMutex.RUnlock()
+	argsForCall := fake.buildHTTPRouteArgsForCall[i]
+	return argsForCall.arg1
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteReturns(result1 *v1a.HTTPRoute) {
+	fake.buildHTTPRouteMutex.Lock()
+	defer fake.buildHTTPRouteMutex.Unlock()
+	fake.BuildHTTPRouteStub = nil
+	fake.buildHTTPRouteReturns = struct {
+		result1 *v1a.HTTPRoute
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteReturnsOnCall(i int, result1 *v1a.HTTPRoute) {
+	fake.buildHTTPRouteMutex.Lock()
+	defer fake.buildHTTPRouteMutex.Unlock()
+	fake.BuildHTTPRouteStub = nil
+	if fake.buildHTTPRouteReturnsOnCall == nil {
+		fake.buildHTTPRouteReturnsOnCall = make(map[int]struct {
+			result1 *v1a.HTTPRoute
+		})
+	}
+	fake.buildHTTPRouteReturnsOnCall[i] = struct {
+		result1 *v1a.HTTPRoute
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildIngress(arg1 v1.Config) *v1b.Ingress {
 	fake.buildIngressMutex.Lock()
 	ret, specificReturn := fake.buildIngressReturnsOnCall[len(fake.buildIngressArgsForCall)]
 	fake.buildIngressArgsForCall = append(fake.buildIngressArgsForCall, struct {
@@ -235,7 +318,7 @@ func (fake *PkgWorkerResourceBuilder) BuildIngressCallCount() int {
 	return len(fake.buildIngressArgsForCall)
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildIngressCalls(stub func(v1.Config) *v1a.Ingress) {
+func (fake *PkgWorkerResourceBuilder) BuildIngressCalls(stub func(v1.Config) *v1b.Ingress) {
 	fake.buildIngressMutex.Lock()
 	defer fake.buildIngressMutex.Unlock()
 	fake.BuildIngressStub = stub
@@ -248,30 +331,30 @@ func (fake *PkgWorkerResourceBuilder) BuildIngressArgsForCall(i int) v1.Config {
 	return argsForCall.arg1
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildIngressReturns(result1 *v1a.Ingress) {
+func (fake *PkgWorkerResourceBuilder) BuildIngressReturns(result1 *v1b.Ingress) {
 	fake.buildIngressMutex.Lock()
 	defer fake.buildIngressMutex.Unlock()
 	fake.BuildIngressStub = nil
 	fake.buildIngressReturns = struct {
-		result1 *v1a.Ingress
+		result1 *v1b.Ingress
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildIngressReturnsOnCall(i int, result1 *v1a.Ingress) {
+func (fake *PkgWorkerResourceBuilder) BuildIngressReturnsOnCall(i int, result1 *v1b.Ingress) {
 	fake.buildIngressMutex.Lock()
 	defer fake.buildIngressMutex.Unlock()
 	fake.BuildIngressStub = nil
 	if fake.buildIngressReturnsOnCall == nil {
 		fake.buildIngressReturnsOnCall = make(map[int]struct {
-			result1 *v1a.Ingress
+			result1 *v1b.Ingress
 		})
 	}
 	fake.buildIngressReturnsOnCall[i] = struct {
-		result1 *v1a.Ingress
+		result1 *v1b.Ingress
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicy(arg1 v1.Config) *v1a.NetworkPolicy {
+func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicy(arg1 v1.Config) *v1b.NetworkPolicy {
 	fake.buildNetworkPolicyMutex.Lock()
 	ret, specificReturn := fake.buildNetworkPolicyReturnsOnCall[len(fake.buildNetworkPolicyArgsForCall)]
 	fake.buildNetworkPolicyArgsForCall = append(fake.buildNetworkPolicyArgsForCall, struct {
@@ -296,7 +379,7 @@ func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyCallCount() int {
 	return len(fake.buildNetworkPolicyArgsForCall)
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyCalls(stub func(v1.Config) *v1a.NetworkPolicy) {
+func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyCalls(stub func(v1.Config) *v1b.NetworkPolicy) {
 	fake.buildNetworkPolicyMutex.Lock()
 	defer fake.buildNetworkPolicyMutex.Unlock()
 	fake.BuildNetworkPolicyStub = stub
@@ -309,30 +392,30 @@ func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyArgsForCall(i int) v1.Co
 	return argsForCall.arg1
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyReturns(result1 *v1a.NetworkPolicy) {
+func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyReturns(result1 *v1b.NetworkPolicy) {
 	fake.buildNetworkPolicyMutex.Lock()
 	defer fake.buildNetworkPolicyMutex.Unlock()
 	fake.BuildNetworkPolicyStub = nil
 	fake.buildNetworkPolicyReturns = struct {
-		result1 *v1a.NetworkPolicy
+		result1 *v1b.NetworkPolicy
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyReturnsOnCall(i int, result1 *v1a.NetworkPolicy) {
+func (fake *PkgWorkerResourceBuilder) BuildNetworkPolicyReturnsOnCall(i int, result1 *v1b.NetworkPolicy) {
 	fake.buildNetworkPolicyMutex.Lock()
 	defer fake.buildNetworkPolicyMutex.Unlock()
 	fake.BuildNetworkPolicyStub = nil
 	if fake.buildNetworkPolicyReturnsOnCall == nil {
 		fake.buildNetworkPolicyReturnsOnCall = make(map[int]struct {
-			result1 *v1a.NetworkPolicy
+			result1 *v1b.NetworkPolicy
 		})
 	}
 	fake.buildNetworkPolicyReturnsOnCall[i] = struct {
-		result1 *v1a.NetworkPolicy
+		result1 *v1b.NetworkPolicy
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildSecret(arg1 v1.Config, arg2 v1b.Secret, arg3 string, arg4 []pkg.ResolvedSecret) *v1b.Secret {
+func (fake *PkgWorkerResourceBuilder) BuildSecret(arg1 v1.Config, arg2 v1c.Secret, arg3 string, arg4 []pkg.ResolvedSecret) *v1c.Secret {
 	var arg4Copy []pkg.ResolvedSecret
 	if arg4 != nil {
 		arg4Copy = make([]pkg.ResolvedSecret, len(arg4))
@@ -342,7 +425,7 @@ func (fake *PkgWorkerResourceBuilder) BuildSecret(arg1 v1.Config, arg2 v1b.Secre
 	ret, specificReturn := fake.buildSecretReturnsOnCall[len(fake.buildSecretArgsForCall)]
 	fake.buildSecretArgsForCall = append(fake.buildSecretArgsForCall, struct {
 		arg1 v1.Config
-		arg2 v1b.Secret
+		arg2 v1c.Secret
 		arg3 string
 		arg4 []pkg.ResolvedSecret
 	}{arg1, arg2, arg3, arg4Copy})
@@ -365,43 +448,43 @@ func (fake *PkgWorkerResourceBuilder) BuildSecretCallCount() int {
 	return len(fake.buildSecretArgsForCall)
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildSecretCalls(stub func(v1.Config, v1b.Secret, string, []pkg.ResolvedSecret) *v1b.Secret) {
+func (fake *PkgWorkerResourceBuilder) BuildSecretCalls(stub func(v1.Config, v1c.Secret, string, []pkg.ResolvedSecret) *v1c.Secret) {
 	fake.buildSecretMutex.Lock()
 	defer fake.buildSecretMutex.Unlock()
 	fake.BuildSecretStub = stub
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildSecretArgsForCall(i int) (v1.Config, v1b.Secret, string, []pkg.ResolvedSecret) {
+func (fake *PkgWorkerResourceBuilder) BuildSecretArgsForCall(i int) (v1.Config, v1c.Secret, string, []pkg.ResolvedSecret) {
 	fake.buildSecretMutex.RLock()
 	defer fake.buildSecretMutex.RUnlock()
 	argsForCall := fake.buildSecretArgsForCall[i]
 	return argsForCall.arg1, argsForCall.arg2, argsForCall.arg3, argsForCall.arg4
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildSecretReturns(result1 *v1b.Secret) {
+func (fake *PkgWorkerResourceBuilder) BuildSecretReturns(result1 *v1c.Secret) {
 	fake.buildSecretMutex.Lock()
 	defer fake.buildSecretMutex.Unlock()
 	fake.BuildSecretStub = nil
 	fake.buildSecretReturns = struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildSecretReturnsOnCall(i int, result1 *v1b.Secret) {
+func (fake *PkgWorkerResourceBuilder) BuildSecretReturnsOnCall(i int, result1 *v1c.Secret) {
 	fake.buildSecretMutex.Lock()
 	defer fake.buildSecretMutex.Unlock()
 	fake.BuildSecretStub = nil
 	if fake.buildSecretReturnsOnCall == nil {
 		fake.buildSecretReturnsOnCall = make(map[int]struct {
-			result1 *v1b.Secret
+			result1 *v1c.Secret
 		})
 	}
 	fake.buildSecretReturnsOnCall[i] = struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildService(arg1 v1.Config) *v1b.Service {
+func (fake *PkgWorkerResourceBuilder) BuildService(arg1 v1.Config) *v1c.Service {
 	fake.buildServiceMutex.Lock()
 	ret, specificReturn := fake.buildServiceReturnsOnCall[len(fake.buildServiceArgsForCall)]
 	fake.buildServiceArgsForCall = append(fake.buildServiceArgsForCall, struct {
@@ -426,7 +509,7 @@ func (fake *PkgWorkerResourceBuilder) BuildServiceCallCount() int {
 	return len(fake.buildServiceArgsForCall)
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildServiceCalls(stub func(v1.Config) *v1b.Service) {
+func (fake *PkgWorkerResourceBuilder) BuildServiceCalls(stub func(v1.Config) *v1c.Service) {
 	fake.buildServiceMutex.Lock()
 	defer fake.buildServiceMutex.Unlock()
 	fake.BuildServiceStub = stub
@@ -439,26 +522,79 @@ func (fake *PkgWorkerResourceBuilder) BuildServiceArgsForCall(i int) v1.Config {
 	return argsForCall.arg1
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildServiceReturns(result1 *v1b.Service) {
+func (fake *PkgWorkerResourceBuilder) BuildServiceReturns(result1 *v1c.Service) {
 	fake.buildServiceMutex.Lock()
 	defer fake.buildServiceMutex.Unlock()
 	fake.BuildServiceStub = nil
 	fake.buildServiceReturns = struct {
-		result1 *v1b.Service
+		result1 *v1c.Service
 	}{result1}
 }
 
-func (fake *PkgWorkerResourceBuilder) BuildServiceReturnsOnCall(i int, result1 *v1b.Service) {
+func (fake *PkgWorkerResourceBuilder) BuildServiceReturnsOnCall(i int, result1 *v1c.Service) {
 	fake.buildServiceMutex.Lock()
 	defer fake.buildServiceMutex.Unlock()
 	fake.BuildServiceStub = nil
 	if fake.buildServiceReturnsOnCall == nil {
 		fake.buildServiceReturnsOnCall = make(map[int]struct {
-			result1 *v1b.Service
+			result1 *v1c.Service
 		})
 	}
 	fake.buildServiceReturnsOnCall[i] = struct {
-		result1 *v1b.Service
+		result1 *v1c.Service
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) HTTPRouteEnabled() bool {
+	fake.hTTPRouteEnabledMutex.Lock()
+	ret, specificReturn := fake.hTTPRouteEnabledReturnsOnCall[len(fake.hTTPRouteEnabledArgsForCall)]
+	fake.hTTPRouteEnabledArgsForCall = append(fake.hTTPRouteEnabledArgsForCall, struct {
+	}{})
+	stub := fake.HTTPRouteEnabledStub
+	fakeReturns := fake.hTTPRouteEnabledReturns
+	fake.recordInvocation("HTTPRouteEnabled", []interface{}{})
+	fake.hTTPRouteEnabledMutex.Unlock()
+	if stub != nil {
+		return stub()
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *PkgWorkerResourceBuilder) HTTPRouteEnabledCallCount() int {
+	fake.hTTPRouteEnabledMutex.RLock()
+	defer fake.hTTPRouteEnabledMutex.RUnlock()
+	return len(fake.hTTPRouteEnabledArgsForCall)
+}
+
+func (fake *PkgWorkerResourceBuilder) HTTPRouteEnabledCalls(stub func() bool) {
+	fake.hTTPRouteEnabledMutex.Lock()
+	defer fake.hTTPRouteEnabledMutex.Unlock()
+	fake.HTTPRouteEnabledStub = stub
+}
+
+func (fake *PkgWorkerResourceBuilder) HTTPRouteEnabledReturns(result1 bool) {
+	fake.hTTPRouteEnabledMutex.Lock()
+	defer fake.hTTPRouteEnabledMutex.Unlock()
+	fake.HTTPRouteEnabledStub = nil
+	fake.hTTPRouteEnabledReturns = struct {
+		result1 bool
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) HTTPRouteEnabledReturnsOnCall(i int, result1 bool) {
+	fake.hTTPRouteEnabledMutex.Lock()
+	defer fake.hTTPRouteEnabledMutex.Unlock()
+	fake.HTTPRouteEnabledStub = nil
+	if fake.hTTPRouteEnabledReturnsOnCall == nil {
+		fake.hTTPRouteEnabledReturnsOnCall = make(map[int]struct {
+			result1 bool
+		})
+	}
+	fake.hTTPRouteEnabledReturnsOnCall[i] = struct {
+		result1 bool
 	}{result1}
 }
 
