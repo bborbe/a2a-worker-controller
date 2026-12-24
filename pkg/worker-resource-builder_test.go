@@ -13,6 +13,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 
@@ -348,6 +349,37 @@ var _ = Describe("WorkerResourceBuilder", func() {
 			route := gatewayBuilder.BuildHTTPRoute(storedWorkerConfig(gatewayBuilder))
 			Expect(route.Spec.ParentRefs).To(HaveLen(1))
 			Expect(route.Spec.ParentRefs[0].Namespace).To(BeNil())
+		})
+	})
+
+	Describe("BuildHealthCheckPolicy", func() {
+		It("is nil unless a health check path is configured", func() {
+			Expect(builder.BuildHealthCheckPolicy(storedWorkerConfig(builder))).To(BeNil())
+		})
+
+		It("points the gateway's health check at the configured path", func() {
+			config := testKubernetesConfig()
+			config.WorkerGatewayName = "gateway-gke-private"
+			config.WorkerHealthCheckPath = "/healthz"
+			gatewayBuilder := pkg.NewWorkerResourceBuilder(config)
+			policy := gatewayBuilder.BuildHealthCheckPolicy(storedWorkerConfig(gatewayBuilder))
+			Expect(policy).NotTo(BeNil())
+			Expect(policy.GetAPIVersion()).To(Equal("networking.gke.io/v1"))
+			Expect(policy.GetKind()).To(Equal("HealthCheckPolicy"))
+			Expect(policy.GetName()).To(Equal("a2a-worker-abcd"))
+			Expect(policy.GetNamespace()).To(Equal(testNamespace))
+			Expect(policy.GetOwnerReferences()).To(HaveLen(1))
+			Expect(policy.GetOwnerReferences()[0].Kind).To(Equal("Config"))
+			path, _, _ := unstructured.NestedString(
+				policy.Object, "spec", "default", "config", "httpHealthCheck", "requestPath",
+			)
+			Expect(path).To(Equal("/healthz"))
+			port, _, _ := unstructured.NestedInt64(
+				policy.Object, "spec", "default", "config", "httpHealthCheck", "port",
+			)
+			Expect(port).To(Equal(int64(9090)))
+			service, _, _ := unstructured.NestedString(policy.Object, "spec", "targetRef", "name")
+			Expect(service).To(Equal("a2a-worker-abcd"))
 		})
 	})
 

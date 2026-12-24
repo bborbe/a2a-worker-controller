@@ -9,6 +9,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/util/intstr"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
@@ -61,6 +62,9 @@ type WorkerResourceBuilder interface {
 	// BuildHTTPRoute renders the Gateway API HTTPRoute that exposes owner's Service on its
 	// own host through the configured gateway.
 	BuildHTTPRoute(owner agentv1.Config) *gatewayv1.HTTPRoute
+	// BuildHealthCheckPolicy renders the GKE HealthCheckPolicy for owner's Service in gateway
+	// mode, or nil when WorkerHealthCheckPath is empty.
+	BuildHealthCheckPolicy(owner agentv1.Config) *unstructured.Unstructured
 	// BuildNetworkPolicy renders the egress NetworkPolicy that confines owner's pod.
 	BuildNetworkPolicy(owner agentv1.Config) *networkingv1.NetworkPolicy
 	// A2AURL is the address the worker named name advertises.
@@ -277,6 +281,66 @@ func (b *workerResourceBuilder) BuildHTTPRoute(owner agentv1.Config) *gatewayv1.
 			}},
 		},
 	}
+}
+
+// BuildHealthCheckPolicy renders the GKE HealthCheckPolicy that points the gateway's backend
+// health check at WorkerHealthCheckPath, or nil when the path is empty. The gateway's default
+// check is GET /, which the worker answers 404, so without the policy the backend reads
+// UNHEALTHY and the worker host answers 503 no healthy upstream.
+func (b *workerResourceBuilder) BuildHealthCheckPolicy(
+	owner agentv1.Config,
+) *unstructured.Unstructured {
+	if b.config.WorkerHealthCheckPath == "" {
+		return nil
+	}
+	ownerRef := *metav1.NewControllerRef(&owner, agentv1.SchemeGroupVersion.WithKind("Config"))
+	return &unstructured.Unstructured{Object: map[string]interface{}{
+		"apiVersion": "networking.gke.io/v1",
+		"kind":       "HealthCheckPolicy",
+		"metadata": map[string]interface{}{
+			"name":      owner.Name,
+			"namespace": b.config.Namespace,
+			"labels":    stringMapToInterface(b.childMeta(owner).Labels),
+			"annotations": stringMapToInterface(map[string]string{
+				taskAnnotation: owner.Annotations[taskAnnotation],
+			}),
+			"ownerReferences": []interface{}{
+				map[string]interface{}{
+					"apiVersion":         ownerRef.APIVersion,
+					"kind":               ownerRef.Kind,
+					"name":               ownerRef.Name,
+					"uid":                string(ownerRef.UID),
+					"controller":         true,
+					"blockOwnerDeletion": true,
+				},
+			},
+		},
+		"spec": map[string]interface{}{
+			"default": map[string]interface{}{
+				"config": map[string]interface{}{
+					"type": "HTTP",
+					"httpHealthCheck": map[string]interface{}{
+						"port":        int64(kubernetesWorkerPort),
+						"requestPath": b.config.WorkerHealthCheckPath,
+					},
+				},
+			},
+			"targetRef": map[string]interface{}{
+				"group": "",
+				"kind":  "Service",
+				"name":  owner.Name,
+			},
+		},
+	}}
+}
+
+// stringMapToInterface converts a string map for an unstructured object.
+func stringMapToInterface(in map[string]string) map[string]interface{} {
+	out := make(map[string]interface{}, len(in))
+	for key, value := range in {
+		out[key] = value
+	}
+	return out
 }
 
 // BuildNetworkPolicy confines the worker pod's egress to DNS plus the configured destinations.

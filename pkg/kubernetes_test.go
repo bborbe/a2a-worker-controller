@@ -382,6 +382,7 @@ var _ = Describe("KubernetesBackend with a worker gateway", func() {
 		config := testKubernetesConfig()
 		config.WorkerGatewayName = "gateway-gke-private"
 		config.WorkerGatewayNamespace = "gateway-gke"
+		config.WorkerHealthCheckPath = "/healthz"
 		backend = pkg.NewKubernetesBackend(
 			client,
 			pkg.NewWorkerResourceBuilder(config),
@@ -394,6 +395,7 @@ var _ = Describe("KubernetesBackend with a worker gateway", func() {
 		_, err := backend.Create(ctx, pkg.CreateRequest{Task: "Build the k3s Backend"})
 		Expect(err).To(BeNil())
 		Expect(client.CreateHTTPRouteCallCount()).To(Equal(1))
+		Expect(client.CreateHealthCheckPolicyCallCount()).To(Equal(1))
 		Expect(client.CreateIngressCallCount()).To(Equal(0))
 		_, route := client.CreateHTTPRouteArgsForCall(0)
 		Expect(route.TypeMeta.Kind).To(Equal("HTTPRoute"))

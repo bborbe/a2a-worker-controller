@@ -8,6 +8,7 @@ import (
 	v1 "github.com/bborbe/agent-task-executor/k8s/apis/agent.benjamin-borbe.de/v1"
 	v1c "k8s.io/api/core/v1"
 	v1b "k8s.io/api/networking/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	v1a "sigs.k8s.io/gateway-api/apis/v1"
 )
 
@@ -46,6 +47,17 @@ type PkgWorkerResourceBuilder struct {
 	}
 	buildHTTPRouteReturnsOnCall map[int]struct {
 		result1 *v1a.HTTPRoute
+	}
+	BuildHealthCheckPolicyStub        func(v1.Config) *unstructured.Unstructured
+	buildHealthCheckPolicyMutex       sync.RWMutex
+	buildHealthCheckPolicyArgsForCall []struct {
+		arg1 v1.Config
+	}
+	buildHealthCheckPolicyReturns struct {
+		result1 *unstructured.Unstructured
+	}
+	buildHealthCheckPolicyReturnsOnCall map[int]struct {
+		result1 *unstructured.Unstructured
 	}
 	BuildIngressStub        func(v1.Config) *v1b.Ingress
 	buildIngressMutex       sync.RWMutex
@@ -290,6 +302,67 @@ func (fake *PkgWorkerResourceBuilder) BuildHTTPRouteReturnsOnCall(i int, result1
 	}
 	fake.buildHTTPRouteReturnsOnCall[i] = struct {
 		result1 *v1a.HTTPRoute
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicy(arg1 v1.Config) *unstructured.Unstructured {
+	fake.buildHealthCheckPolicyMutex.Lock()
+	ret, specificReturn := fake.buildHealthCheckPolicyReturnsOnCall[len(fake.buildHealthCheckPolicyArgsForCall)]
+	fake.buildHealthCheckPolicyArgsForCall = append(fake.buildHealthCheckPolicyArgsForCall, struct {
+		arg1 v1.Config
+	}{arg1})
+	stub := fake.BuildHealthCheckPolicyStub
+	fakeReturns := fake.buildHealthCheckPolicyReturns
+	fake.recordInvocation("BuildHealthCheckPolicy", []interface{}{arg1})
+	fake.buildHealthCheckPolicyMutex.Unlock()
+	if stub != nil {
+		return stub(arg1)
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicyCallCount() int {
+	fake.buildHealthCheckPolicyMutex.RLock()
+	defer fake.buildHealthCheckPolicyMutex.RUnlock()
+	return len(fake.buildHealthCheckPolicyArgsForCall)
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicyCalls(stub func(v1.Config) *unstructured.Unstructured) {
+	fake.buildHealthCheckPolicyMutex.Lock()
+	defer fake.buildHealthCheckPolicyMutex.Unlock()
+	fake.BuildHealthCheckPolicyStub = stub
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicyArgsForCall(i int) v1.Config {
+	fake.buildHealthCheckPolicyMutex.RLock()
+	defer fake.buildHealthCheckPolicyMutex.RUnlock()
+	argsForCall := fake.buildHealthCheckPolicyArgsForCall[i]
+	return argsForCall.arg1
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicyReturns(result1 *unstructured.Unstructured) {
+	fake.buildHealthCheckPolicyMutex.Lock()
+	defer fake.buildHealthCheckPolicyMutex.Unlock()
+	fake.BuildHealthCheckPolicyStub = nil
+	fake.buildHealthCheckPolicyReturns = struct {
+		result1 *unstructured.Unstructured
+	}{result1}
+}
+
+func (fake *PkgWorkerResourceBuilder) BuildHealthCheckPolicyReturnsOnCall(i int, result1 *unstructured.Unstructured) {
+	fake.buildHealthCheckPolicyMutex.Lock()
+	defer fake.buildHealthCheckPolicyMutex.Unlock()
+	fake.BuildHealthCheckPolicyStub = nil
+	if fake.buildHealthCheckPolicyReturnsOnCall == nil {
+		fake.buildHealthCheckPolicyReturnsOnCall = make(map[int]struct {
+			result1 *unstructured.Unstructured
+		})
+	}
+	fake.buildHealthCheckPolicyReturnsOnCall[i] = struct {
+		result1 *unstructured.Unstructured
 	}{result1}
 }
 
