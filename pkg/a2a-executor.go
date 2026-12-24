@@ -67,6 +67,15 @@ func (e *a2aExecutor) Execute(
 			return
 		}
 
+		// One info line per successful control call, naming the worker it acted on: the
+		// worker id is what a caller (and an operator reading `kubectl logs`) reconciles a
+		// spawn against, and nothing else in the controller logs it on success.
+		slog.Info(
+			"a2a control call",
+			"operation", request.Operation,
+			"worker_id", controlResponseWorkerID(response),
+		)
+
 		if !yield(a2a.NewArtifactEvent(execCtx, a2a.NewDataPart(response)), nil) {
 			return
 		}
@@ -84,6 +93,20 @@ func (e *a2aExecutor) Cancel(
 ) iter.Seq2[a2a.Event, error] {
 	return func(yield func(a2a.Event, error) bool) {
 		yield(a2a.NewStatusUpdateEvent(execCtx, a2a.TaskStateCanceled, nil), nil)
+	}
+}
+
+// controlResponseWorkerID names the worker a control response is about, for the log line: the
+// created or stopped worker, and empty for a list (which names none). The token is never part
+// of this: it must not be logged.
+func controlResponseWorkerID(response *ControlResponse) WorkerID {
+	switch {
+	case response.Create != nil:
+		return response.Create.Worker.WorkerID
+	case response.Stop != nil:
+		return response.Stop.Worker.WorkerID
+	default:
+		return ""
 	}
 }
 
