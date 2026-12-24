@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+- feat: log one `a2a control call` info line per successful control call with its `operation` and `worker_id`, so a spawn's worker id can be reconciled against the controller logs (`kubectl logs deploy/... | grep <worker_id>`); previously the controller logged only startup and failures.
+
 ## v0.30.0
 
 - feat: **per-worker GKE `HealthCheckPolicy` in gateway mode.** `WORKER_HEALTH_CHECK_PATH` (e.g. `/healthz`) makes the k8s backend create a `HealthCheckPolicy` (networking.gke.io/v1) for each worker Service, pointing the gateway's backend health check at that path; empty = none. The gateway's default check is `GET /`, which the worker answers 404, so without the policy the worker host answers 503 `no healthy upstream`.
