@@ -7,8 +7,9 @@ import (
 
 	"github.com/bborbe/a2a-worker-controller/pkg"
 	v1 "github.com/bborbe/agent-task-executor/k8s/apis/agent.benjamin-borbe.de/v1"
-	v1b "k8s.io/api/core/v1"
-	v1a "k8s.io/api/networking/v1"
+	v1c "k8s.io/api/core/v1"
+	v1b "k8s.io/api/networking/v1"
+	v1a "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 type PkgKubernetesClient struct {
@@ -26,11 +27,23 @@ type PkgKubernetesClient struct {
 		result1 *v1.Config
 		result2 error
 	}
-	CreateIngressStub        func(context.Context, *v1a.Ingress) error
+	CreateHTTPRouteStub        func(context.Context, *v1a.HTTPRoute) error
+	createHTTPRouteMutex       sync.RWMutex
+	createHTTPRouteArgsForCall []struct {
+		arg1 context.Context
+		arg2 *v1a.HTTPRoute
+	}
+	createHTTPRouteReturns struct {
+		result1 error
+	}
+	createHTTPRouteReturnsOnCall map[int]struct {
+		result1 error
+	}
+	CreateIngressStub        func(context.Context, *v1b.Ingress) error
 	createIngressMutex       sync.RWMutex
 	createIngressArgsForCall []struct {
 		arg1 context.Context
-		arg2 *v1a.Ingress
+		arg2 *v1b.Ingress
 	}
 	createIngressReturns struct {
 		result1 error
@@ -38,11 +51,11 @@ type PkgKubernetesClient struct {
 	createIngressReturnsOnCall map[int]struct {
 		result1 error
 	}
-	CreateNetworkPolicyStub        func(context.Context, *v1a.NetworkPolicy) error
+	CreateNetworkPolicyStub        func(context.Context, *v1b.NetworkPolicy) error
 	createNetworkPolicyMutex       sync.RWMutex
 	createNetworkPolicyArgsForCall []struct {
 		arg1 context.Context
-		arg2 *v1a.NetworkPolicy
+		arg2 *v1b.NetworkPolicy
 	}
 	createNetworkPolicyReturns struct {
 		result1 error
@@ -50,11 +63,11 @@ type PkgKubernetesClient struct {
 	createNetworkPolicyReturnsOnCall map[int]struct {
 		result1 error
 	}
-	CreateSecretStub        func(context.Context, *v1b.Secret) error
+	CreateSecretStub        func(context.Context, *v1c.Secret) error
 	createSecretMutex       sync.RWMutex
 	createSecretArgsForCall []struct {
 		arg1 context.Context
-		arg2 *v1b.Secret
+		arg2 *v1c.Secret
 	}
 	createSecretReturns struct {
 		result1 error
@@ -62,11 +75,11 @@ type PkgKubernetesClient struct {
 	createSecretReturnsOnCall map[int]struct {
 		result1 error
 	}
-	CreateServiceStub        func(context.Context, *v1b.Service) error
+	CreateServiceStub        func(context.Context, *v1c.Service) error
 	createServiceMutex       sync.RWMutex
 	createServiceArgsForCall []struct {
 		arg1 context.Context
-		arg2 *v1b.Service
+		arg2 *v1c.Service
 	}
 	createServiceReturns struct {
 		result1 error
@@ -100,18 +113,18 @@ type PkgKubernetesClient struct {
 		result1 *v1.Config
 		result2 error
 	}
-	GetSecretStub        func(context.Context, string) (*v1b.Secret, error)
+	GetSecretStub        func(context.Context, string) (*v1c.Secret, error)
 	getSecretMutex       sync.RWMutex
 	getSecretArgsForCall []struct {
 		arg1 context.Context
 		arg2 string
 	}
 	getSecretReturns struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 		result2 error
 	}
 	getSecretReturnsOnCall map[int]struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 		result2 error
 	}
 	ListConfigsStub        func(context.Context, string) ([]v1.Config, error)
@@ -197,12 +210,74 @@ func (fake *PkgKubernetesClient) CreateConfigReturnsOnCall(i int, result1 *v1.Co
 	}{result1, result2}
 }
 
-func (fake *PkgKubernetesClient) CreateIngress(arg1 context.Context, arg2 *v1a.Ingress) error {
+func (fake *PkgKubernetesClient) CreateHTTPRoute(arg1 context.Context, arg2 *v1a.HTTPRoute) error {
+	fake.createHTTPRouteMutex.Lock()
+	ret, specificReturn := fake.createHTTPRouteReturnsOnCall[len(fake.createHTTPRouteArgsForCall)]
+	fake.createHTTPRouteArgsForCall = append(fake.createHTTPRouteArgsForCall, struct {
+		arg1 context.Context
+		arg2 *v1a.HTTPRoute
+	}{arg1, arg2})
+	stub := fake.CreateHTTPRouteStub
+	fakeReturns := fake.createHTTPRouteReturns
+	fake.recordInvocation("CreateHTTPRoute", []interface{}{arg1, arg2})
+	fake.createHTTPRouteMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *PkgKubernetesClient) CreateHTTPRouteCallCount() int {
+	fake.createHTTPRouteMutex.RLock()
+	defer fake.createHTTPRouteMutex.RUnlock()
+	return len(fake.createHTTPRouteArgsForCall)
+}
+
+func (fake *PkgKubernetesClient) CreateHTTPRouteCalls(stub func(context.Context, *v1a.HTTPRoute) error) {
+	fake.createHTTPRouteMutex.Lock()
+	defer fake.createHTTPRouteMutex.Unlock()
+	fake.CreateHTTPRouteStub = stub
+}
+
+func (fake *PkgKubernetesClient) CreateHTTPRouteArgsForCall(i int) (context.Context, *v1a.HTTPRoute) {
+	fake.createHTTPRouteMutex.RLock()
+	defer fake.createHTTPRouteMutex.RUnlock()
+	argsForCall := fake.createHTTPRouteArgsForCall[i]
+	return argsForCall.arg1, argsForCall.arg2
+}
+
+func (fake *PkgKubernetesClient) CreateHTTPRouteReturns(result1 error) {
+	fake.createHTTPRouteMutex.Lock()
+	defer fake.createHTTPRouteMutex.Unlock()
+	fake.CreateHTTPRouteStub = nil
+	fake.createHTTPRouteReturns = struct {
+		result1 error
+	}{result1}
+}
+
+func (fake *PkgKubernetesClient) CreateHTTPRouteReturnsOnCall(i int, result1 error) {
+	fake.createHTTPRouteMutex.Lock()
+	defer fake.createHTTPRouteMutex.Unlock()
+	fake.CreateHTTPRouteStub = nil
+	if fake.createHTTPRouteReturnsOnCall == nil {
+		fake.createHTTPRouteReturnsOnCall = make(map[int]struct {
+			result1 error
+		})
+	}
+	fake.createHTTPRouteReturnsOnCall[i] = struct {
+		result1 error
+	}{result1}
+}
+
+func (fake *PkgKubernetesClient) CreateIngress(arg1 context.Context, arg2 *v1b.Ingress) error {
 	fake.createIngressMutex.Lock()
 	ret, specificReturn := fake.createIngressReturnsOnCall[len(fake.createIngressArgsForCall)]
 	fake.createIngressArgsForCall = append(fake.createIngressArgsForCall, struct {
 		arg1 context.Context
-		arg2 *v1a.Ingress
+		arg2 *v1b.Ingress
 	}{arg1, arg2})
 	stub := fake.CreateIngressStub
 	fakeReturns := fake.createIngressReturns
@@ -223,13 +298,13 @@ func (fake *PkgKubernetesClient) CreateIngressCallCount() int {
 	return len(fake.createIngressArgsForCall)
 }
 
-func (fake *PkgKubernetesClient) CreateIngressCalls(stub func(context.Context, *v1a.Ingress) error) {
+func (fake *PkgKubernetesClient) CreateIngressCalls(stub func(context.Context, *v1b.Ingress) error) {
 	fake.createIngressMutex.Lock()
 	defer fake.createIngressMutex.Unlock()
 	fake.CreateIngressStub = stub
 }
 
-func (fake *PkgKubernetesClient) CreateIngressArgsForCall(i int) (context.Context, *v1a.Ingress) {
+func (fake *PkgKubernetesClient) CreateIngressArgsForCall(i int) (context.Context, *v1b.Ingress) {
 	fake.createIngressMutex.RLock()
 	defer fake.createIngressMutex.RUnlock()
 	argsForCall := fake.createIngressArgsForCall[i]
@@ -259,12 +334,12 @@ func (fake *PkgKubernetesClient) CreateIngressReturnsOnCall(i int, result1 error
 	}{result1}
 }
 
-func (fake *PkgKubernetesClient) CreateNetworkPolicy(arg1 context.Context, arg2 *v1a.NetworkPolicy) error {
+func (fake *PkgKubernetesClient) CreateNetworkPolicy(arg1 context.Context, arg2 *v1b.NetworkPolicy) error {
 	fake.createNetworkPolicyMutex.Lock()
 	ret, specificReturn := fake.createNetworkPolicyReturnsOnCall[len(fake.createNetworkPolicyArgsForCall)]
 	fake.createNetworkPolicyArgsForCall = append(fake.createNetworkPolicyArgsForCall, struct {
 		arg1 context.Context
-		arg2 *v1a.NetworkPolicy
+		arg2 *v1b.NetworkPolicy
 	}{arg1, arg2})
 	stub := fake.CreateNetworkPolicyStub
 	fakeReturns := fake.createNetworkPolicyReturns
@@ -285,13 +360,13 @@ func (fake *PkgKubernetesClient) CreateNetworkPolicyCallCount() int {
 	return len(fake.createNetworkPolicyArgsForCall)
 }
 
-func (fake *PkgKubernetesClient) CreateNetworkPolicyCalls(stub func(context.Context, *v1a.NetworkPolicy) error) {
+func (fake *PkgKubernetesClient) CreateNetworkPolicyCalls(stub func(context.Context, *v1b.NetworkPolicy) error) {
 	fake.createNetworkPolicyMutex.Lock()
 	defer fake.createNetworkPolicyMutex.Unlock()
 	fake.CreateNetworkPolicyStub = stub
 }
 
-func (fake *PkgKubernetesClient) CreateNetworkPolicyArgsForCall(i int) (context.Context, *v1a.NetworkPolicy) {
+func (fake *PkgKubernetesClient) CreateNetworkPolicyArgsForCall(i int) (context.Context, *v1b.NetworkPolicy) {
 	fake.createNetworkPolicyMutex.RLock()
 	defer fake.createNetworkPolicyMutex.RUnlock()
 	argsForCall := fake.createNetworkPolicyArgsForCall[i]
@@ -321,12 +396,12 @@ func (fake *PkgKubernetesClient) CreateNetworkPolicyReturnsOnCall(i int, result1
 	}{result1}
 }
 
-func (fake *PkgKubernetesClient) CreateSecret(arg1 context.Context, arg2 *v1b.Secret) error {
+func (fake *PkgKubernetesClient) CreateSecret(arg1 context.Context, arg2 *v1c.Secret) error {
 	fake.createSecretMutex.Lock()
 	ret, specificReturn := fake.createSecretReturnsOnCall[len(fake.createSecretArgsForCall)]
 	fake.createSecretArgsForCall = append(fake.createSecretArgsForCall, struct {
 		arg1 context.Context
-		arg2 *v1b.Secret
+		arg2 *v1c.Secret
 	}{arg1, arg2})
 	stub := fake.CreateSecretStub
 	fakeReturns := fake.createSecretReturns
@@ -347,13 +422,13 @@ func (fake *PkgKubernetesClient) CreateSecretCallCount() int {
 	return len(fake.createSecretArgsForCall)
 }
 
-func (fake *PkgKubernetesClient) CreateSecretCalls(stub func(context.Context, *v1b.Secret) error) {
+func (fake *PkgKubernetesClient) CreateSecretCalls(stub func(context.Context, *v1c.Secret) error) {
 	fake.createSecretMutex.Lock()
 	defer fake.createSecretMutex.Unlock()
 	fake.CreateSecretStub = stub
 }
 
-func (fake *PkgKubernetesClient) CreateSecretArgsForCall(i int) (context.Context, *v1b.Secret) {
+func (fake *PkgKubernetesClient) CreateSecretArgsForCall(i int) (context.Context, *v1c.Secret) {
 	fake.createSecretMutex.RLock()
 	defer fake.createSecretMutex.RUnlock()
 	argsForCall := fake.createSecretArgsForCall[i]
@@ -383,12 +458,12 @@ func (fake *PkgKubernetesClient) CreateSecretReturnsOnCall(i int, result1 error)
 	}{result1}
 }
 
-func (fake *PkgKubernetesClient) CreateService(arg1 context.Context, arg2 *v1b.Service) error {
+func (fake *PkgKubernetesClient) CreateService(arg1 context.Context, arg2 *v1c.Service) error {
 	fake.createServiceMutex.Lock()
 	ret, specificReturn := fake.createServiceReturnsOnCall[len(fake.createServiceArgsForCall)]
 	fake.createServiceArgsForCall = append(fake.createServiceArgsForCall, struct {
 		arg1 context.Context
-		arg2 *v1b.Service
+		arg2 *v1c.Service
 	}{arg1, arg2})
 	stub := fake.CreateServiceStub
 	fakeReturns := fake.createServiceReturns
@@ -409,13 +484,13 @@ func (fake *PkgKubernetesClient) CreateServiceCallCount() int {
 	return len(fake.createServiceArgsForCall)
 }
 
-func (fake *PkgKubernetesClient) CreateServiceCalls(stub func(context.Context, *v1b.Service) error) {
+func (fake *PkgKubernetesClient) CreateServiceCalls(stub func(context.Context, *v1c.Service) error) {
 	fake.createServiceMutex.Lock()
 	defer fake.createServiceMutex.Unlock()
 	fake.CreateServiceStub = stub
 }
 
-func (fake *PkgKubernetesClient) CreateServiceArgsForCall(i int) (context.Context, *v1b.Service) {
+func (fake *PkgKubernetesClient) CreateServiceArgsForCall(i int) (context.Context, *v1c.Service) {
 	fake.createServiceMutex.RLock()
 	defer fake.createServiceMutex.RUnlock()
 	argsForCall := fake.createServiceArgsForCall[i]
@@ -572,7 +647,7 @@ func (fake *PkgKubernetesClient) GetConfigReturnsOnCall(i int, result1 *v1.Confi
 	}{result1, result2}
 }
 
-func (fake *PkgKubernetesClient) GetSecret(arg1 context.Context, arg2 string) (*v1b.Secret, error) {
+func (fake *PkgKubernetesClient) GetSecret(arg1 context.Context, arg2 string) (*v1c.Secret, error) {
 	fake.getSecretMutex.Lock()
 	ret, specificReturn := fake.getSecretReturnsOnCall[len(fake.getSecretArgsForCall)]
 	fake.getSecretArgsForCall = append(fake.getSecretArgsForCall, struct {
@@ -598,7 +673,7 @@ func (fake *PkgKubernetesClient) GetSecretCallCount() int {
 	return len(fake.getSecretArgsForCall)
 }
 
-func (fake *PkgKubernetesClient) GetSecretCalls(stub func(context.Context, string) (*v1b.Secret, error)) {
+func (fake *PkgKubernetesClient) GetSecretCalls(stub func(context.Context, string) (*v1c.Secret, error)) {
 	fake.getSecretMutex.Lock()
 	defer fake.getSecretMutex.Unlock()
 	fake.GetSecretStub = stub
@@ -611,28 +686,28 @@ func (fake *PkgKubernetesClient) GetSecretArgsForCall(i int) (context.Context, s
 	return argsForCall.arg1, argsForCall.arg2
 }
 
-func (fake *PkgKubernetesClient) GetSecretReturns(result1 *v1b.Secret, result2 error) {
+func (fake *PkgKubernetesClient) GetSecretReturns(result1 *v1c.Secret, result2 error) {
 	fake.getSecretMutex.Lock()
 	defer fake.getSecretMutex.Unlock()
 	fake.GetSecretStub = nil
 	fake.getSecretReturns = struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 		result2 error
 	}{result1, result2}
 }
 
-func (fake *PkgKubernetesClient) GetSecretReturnsOnCall(i int, result1 *v1b.Secret, result2 error) {
+func (fake *PkgKubernetesClient) GetSecretReturnsOnCall(i int, result1 *v1c.Secret, result2 error) {
 	fake.getSecretMutex.Lock()
 	defer fake.getSecretMutex.Unlock()
 	fake.GetSecretStub = nil
 	if fake.getSecretReturnsOnCall == nil {
 		fake.getSecretReturnsOnCall = make(map[int]struct {
-			result1 *v1b.Secret
+			result1 *v1c.Secret
 			result2 error
 		})
 	}
 	fake.getSecretReturnsOnCall[i] = struct {
-		result1 *v1b.Secret
+		result1 *v1c.Secret
 		result2 error
 	}{result1, result2}
 }

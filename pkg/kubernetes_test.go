@@ -14,6 +14,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 
 	"github.com/bborbe/a2a-worker-controller/mocks"
 	"github.com/bborbe/a2a-worker-controller/pkg"
@@ -353,6 +354,57 @@ var _ = Describe("KubernetesBackend", func() {
 			_, err := backend.Stop(ctx, pkg.StopRequest{WorkerID: "aaaa"})
 			Expect(err).NotTo(BeNil())
 		})
+	})
+})
+
+var _ = Describe("KubernetesBackend with a worker gateway", func() {
+	var (
+		ctx     context.Context
+		client  *mocks.PkgKubernetesClient
+		backend pkg.WorkerBackend
+	)
+
+	BeforeEach(func() {
+		ctx = context.Background()
+		client = &mocks.PkgKubernetesClient{}
+		template := templateConfig()
+		client.GetConfigReturns(&template, nil)
+		secret := templateSecret()
+		client.GetSecretReturns(&secret, nil)
+		client.CreateConfigStub = func(
+			_ context.Context,
+			config *agentv1.Config,
+		) (*agentv1.Config, error) {
+			stored := config.DeepCopy()
+			stored.UID = testCreatedUID
+			return stored, nil
+		}
+		config := testKubernetesConfig()
+		config.WorkerGatewayName = "gateway-gke-private"
+		config.WorkerGatewayNamespace = "gateway-gke"
+		backend = pkg.NewKubernetesBackend(
+			client,
+			pkg.NewWorkerResourceBuilder(config),
+			testTemplateName,
+			nil,
+		)
+	})
+
+	It("creates a worker HTTPRoute instead of an Ingress", func() {
+		_, err := backend.Create(ctx, pkg.CreateRequest{Task: "Build the k3s Backend"})
+		Expect(err).To(BeNil())
+		Expect(client.CreateHTTPRouteCallCount()).To(Equal(1))
+		Expect(client.CreateIngressCallCount()).To(Equal(0))
+		_, route := client.CreateHTTPRouteArgsForCall(0)
+		Expect(route.TypeMeta.Kind).To(Equal("HTTPRoute"))
+		Expect(route.TypeMeta.APIVersion).To(Equal("gateway.networking.k8s.io/v1"))
+		Expect(route.Spec.ParentRefs).To(HaveLen(1))
+		Expect(route.Spec.ParentRefs[0].Name).To(Equal(
+			gatewayv1.ObjectName("gateway-gke-private"),
+		))
+		Expect(route.Spec.Hostnames).To(HaveLen(1))
+		Expect(route.GetOwnerReferences()).To(HaveLen(1))
+		Expect(route.GetOwnerReferences()[0].UID).To(Equal(testCreatedUID))
 	})
 })
 

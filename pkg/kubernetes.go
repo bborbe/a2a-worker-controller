@@ -13,6 +13,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 // The defaults for the k8s backend's settings.
@@ -42,6 +43,15 @@ type KubernetesConfig struct {
 	IngressClassName string
 	// TLSSecretName names the wildcard certificate Secret covering IngressDomain.
 	TLSSecretName string
+	// WorkerGatewayName names the Gateway API gateway every worker HTTPRoute attaches to.
+	// Non-empty switches the worker exposure from a per-worker Ingress to a per-worker
+	// HTTPRoute — for a cluster whose edge is a Gateway rather than an ingress controller.
+	WorkerGatewayName string
+	// WorkerGatewayNamespace is the namespace of WorkerGatewayName. Empty means the worker's
+	// own namespace (the Gateway must then live there). A cross-namespace parentRef needs no
+	// ReferenceGrant — Gateway API governs Route attachment through the Gateway listener's
+	// allowedRoutes.namespaces — but the listener must allow routes from the worker namespace.
+	WorkerGatewayNamespace string
 	// WorkerPriorityClass is the PriorityClass every worker pod runs under. Empty keeps the
 	// template's class. It exists because a class carries its own ResourceQuota on the cluster:
 	// workers that inherited the template's class would share the template's pod cap, which the
@@ -90,6 +100,8 @@ type KubernetesClient interface {
 	CreateService(ctx context.Context, service *corev1.Service) error
 	// CreateIngress creates ingress.
 	CreateIngress(ctx context.Context, ingress *networkingv1.Ingress) error
+	// CreateHTTPRoute creates a Gateway API HTTPRoute.
+	CreateHTTPRoute(ctx context.Context, route *gatewayv1.HTTPRoute) error
 	// CreateNetworkPolicy creates policy.
 	CreateNetworkPolicy(ctx context.Context, policy *networkingv1.NetworkPolicy) error
 }
@@ -337,6 +349,12 @@ func (b *kubernetesBackend) createChildren(
 	}
 	if err := b.client.CreateService(ctx, b.builder.BuildService(owner)); err != nil {
 		return errors.Wrap(ctx, err, "create worker service failed")
+	}
+	if b.builder.HTTPRouteEnabled() {
+		if err := b.client.CreateHTTPRoute(ctx, b.builder.BuildHTTPRoute(owner)); err != nil {
+			return errors.Wrap(ctx, err, "create worker httproute failed")
+		}
+		return nil
 	}
 	if err := b.client.CreateIngress(ctx, b.builder.BuildIngress(owner)); err != nil {
 		return errors.Wrap(ctx, err, "create worker ingress failed")

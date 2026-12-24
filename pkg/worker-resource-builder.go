@@ -10,6 +10,7 @@ import (
 	networkingv1 "k8s.io/api/networking/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
+	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 // The k8s backend reuses the docker backend's label keys, so one ownership rule covers both
@@ -54,6 +55,12 @@ type WorkerResourceBuilder interface {
 	BuildService(owner agentv1.Config) *corev1.Service
 	// BuildIngress renders the TLS Ingress that exposes owner's Service on its own host.
 	BuildIngress(owner agentv1.Config) *networkingv1.Ingress
+	// HTTPRouteEnabled reports whether workers are exposed by a Gateway API HTTPRoute
+	// instead of a per-worker Ingress (WorkerGatewayName is set).
+	HTTPRouteEnabled() bool
+	// BuildHTTPRoute renders the Gateway API HTTPRoute that exposes owner's Service on its
+	// own host through the configured gateway.
+	BuildHTTPRoute(owner agentv1.Config) *gatewayv1.HTTPRoute
 	// BuildNetworkPolicy renders the egress NetworkPolicy that confines owner's pod.
 	BuildNetworkPolicy(owner agentv1.Config) *networkingv1.NetworkPolicy
 	// A2AURL is the address the worker named name advertises.
@@ -209,6 +216,64 @@ func (b *workerResourceBuilder) BuildIngress(owner agentv1.Config) *networkingv1
 			TLS: []networkingv1.IngressTLS{{
 				Hosts:      []string{host},
 				SecretName: b.config.TLSSecretName,
+			}},
+		},
+	}
+}
+
+// HTTPRouteEnabled reports whether workers are exposed by a Gateway API HTTPRoute instead of a
+// per-worker Ingress. It is set by WorkerGatewayName: a cluster whose edge is a Gateway
+// (octopus-dev's gateway-gke-private) has no ingress controller to serve a per-worker Ingress.
+func (b *workerResourceBuilder) HTTPRouteEnabled() bool {
+	return b.config.WorkerGatewayName != ""
+}
+
+// BuildHTTPRoute exposes the worker over its own host through the configured Gateway API
+// gateway. The host is the same one BuildIngress uses, so the worker's advertised A2A URL is
+// unchanged; the parent gateway terminates TLS at the edge, so no Secret is named here.
+func (b *workerResourceBuilder) BuildHTTPRoute(owner agentv1.Config) *gatewayv1.HTTPRoute {
+	meta := b.childMeta(owner)
+	group := gatewayv1.Group("gateway.networking.k8s.io")
+	kind := gatewayv1.Kind("Gateway")
+	parentRef := gatewayv1.ParentReference{
+		Group: &group,
+		Kind:  &kind,
+		Name:  gatewayv1.ObjectName(b.config.WorkerGatewayName),
+	}
+	if b.config.WorkerGatewayNamespace != "" {
+		namespace := gatewayv1.Namespace(b.config.WorkerGatewayNamespace)
+		parentRef.Namespace = &namespace
+	}
+	pathType := gatewayv1.PathMatchPathPrefix
+	pathValue := "/"
+	port := gatewayv1.PortNumber(kubernetesWorkerPort)
+	host := gatewayv1.Hostname(b.host(owner.Name))
+	return &gatewayv1.HTTPRoute{
+		TypeMeta: metav1.TypeMeta{
+			APIVersion: gatewayv1.GroupVersion.String(),
+			Kind:       "HTTPRoute",
+		},
+		ObjectMeta: meta,
+		Spec: gatewayv1.HTTPRouteSpec{
+			CommonRouteSpec: gatewayv1.CommonRouteSpec{
+				ParentRefs: []gatewayv1.ParentReference{parentRef},
+			},
+			Hostnames: []gatewayv1.Hostname{host},
+			Rules: []gatewayv1.HTTPRouteRule{{
+				Matches: []gatewayv1.HTTPRouteMatch{{
+					Path: &gatewayv1.HTTPPathMatch{
+						Type:  &pathType,
+						Value: &pathValue,
+					},
+				}},
+				BackendRefs: []gatewayv1.HTTPBackendRef{{
+					BackendRef: gatewayv1.BackendRef{
+						BackendObjectReference: gatewayv1.BackendObjectReference{
+							Name: gatewayv1.ObjectName(owner.Name),
+							Port: &port,
+						},
+					},
+				}},
 			}},
 		},
 	}
