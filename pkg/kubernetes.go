@@ -13,6 +13,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	networkingv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
@@ -52,6 +53,11 @@ type KubernetesConfig struct {
 	// ReferenceGrant — Gateway API governs Route attachment through the Gateway listener's
 	// allowedRoutes.namespaces — but the listener must allow routes from the worker namespace.
 	WorkerGatewayNamespace string
+	// WorkerHealthCheckPath is the request path of the GKE HealthCheckPolicy created for each
+	// worker Service in gateway mode. Empty = no policy (the gateway's default health check is
+	// GET /, which the worker answers 404, so the backend reads UNHEALTHY and the host answers
+	// 503 no healthy upstream). Set it to the path the worker serves, e.g. /healthz.
+	WorkerHealthCheckPath string
 	// WorkerPriorityClass is the PriorityClass every worker pod runs under. Empty keeps the
 	// template's class. It exists because a class carries its own ResourceQuota on the cluster:
 	// workers that inherited the template's class would share the template's pod cap, which the
@@ -102,6 +108,8 @@ type KubernetesClient interface {
 	CreateIngress(ctx context.Context, ingress *networkingv1.Ingress) error
 	// CreateHTTPRoute creates a Gateway API HTTPRoute.
 	CreateHTTPRoute(ctx context.Context, route *gatewayv1.HTTPRoute) error
+	// CreateHealthCheckPolicy creates a GKE HealthCheckPolicy (networking.gke.io/v1).
+	CreateHealthCheckPolicy(ctx context.Context, policy *unstructured.Unstructured) error
 	// CreateNetworkPolicy creates policy.
 	CreateNetworkPolicy(ctx context.Context, policy *networkingv1.NetworkPolicy) error
 }
@@ -351,13 +359,29 @@ func (b *kubernetesBackend) createChildren(
 		return errors.Wrap(ctx, err, "create worker service failed")
 	}
 	if b.builder.HTTPRouteEnabled() {
-		if err := b.client.CreateHTTPRoute(ctx, b.builder.BuildHTTPRoute(owner)); err != nil {
-			return errors.Wrap(ctx, err, "create worker httproute failed")
-		}
-		return nil
+		return b.createGatewayExposure(ctx, owner)
 	}
 	if err := b.client.CreateIngress(ctx, b.builder.BuildIngress(owner)); err != nil {
 		return errors.Wrap(ctx, err, "create worker ingress failed")
+	}
+	return nil
+}
+
+// createGatewayExposure writes the worker's HTTPRoute and, when a health check path is
+// configured, its GKE HealthCheckPolicy.
+func (b *kubernetesBackend) createGatewayExposure(
+	ctx context.Context,
+	owner agentv1.Config,
+) error {
+	if err := b.client.CreateHTTPRoute(ctx, b.builder.BuildHTTPRoute(owner)); err != nil {
+		return errors.Wrap(ctx, err, "create worker httproute failed")
+	}
+	policy := b.builder.BuildHealthCheckPolicy(owner)
+	if policy == nil {
+		return nil
+	}
+	if err := b.client.CreateHealthCheckPolicy(ctx, policy); err != nil {
+		return errors.Wrap(ctx, err, "create worker health check policy failed")
 	}
 	return nil
 }

@@ -9,6 +9,7 @@ import (
 	v1 "github.com/bborbe/agent-task-executor/k8s/apis/agent.benjamin-borbe.de/v1"
 	v1c "k8s.io/api/core/v1"
 	v1b "k8s.io/api/networking/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	v1a "sigs.k8s.io/gateway-api/apis/v1"
 )
 
@@ -37,6 +38,18 @@ type PkgKubernetesClient struct {
 		result1 error
 	}
 	createHTTPRouteReturnsOnCall map[int]struct {
+		result1 error
+	}
+	CreateHealthCheckPolicyStub        func(context.Context, *unstructured.Unstructured) error
+	createHealthCheckPolicyMutex       sync.RWMutex
+	createHealthCheckPolicyArgsForCall []struct {
+		arg1 context.Context
+		arg2 *unstructured.Unstructured
+	}
+	createHealthCheckPolicyReturns struct {
+		result1 error
+	}
+	createHealthCheckPolicyReturnsOnCall map[int]struct {
 		result1 error
 	}
 	CreateIngressStub        func(context.Context, *v1b.Ingress) error
@@ -268,6 +281,68 @@ func (fake *PkgKubernetesClient) CreateHTTPRouteReturnsOnCall(i int, result1 err
 		})
 	}
 	fake.createHTTPRouteReturnsOnCall[i] = struct {
+		result1 error
+	}{result1}
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicy(arg1 context.Context, arg2 *unstructured.Unstructured) error {
+	fake.createHealthCheckPolicyMutex.Lock()
+	ret, specificReturn := fake.createHealthCheckPolicyReturnsOnCall[len(fake.createHealthCheckPolicyArgsForCall)]
+	fake.createHealthCheckPolicyArgsForCall = append(fake.createHealthCheckPolicyArgsForCall, struct {
+		arg1 context.Context
+		arg2 *unstructured.Unstructured
+	}{arg1, arg2})
+	stub := fake.CreateHealthCheckPolicyStub
+	fakeReturns := fake.createHealthCheckPolicyReturns
+	fake.recordInvocation("CreateHealthCheckPolicy", []interface{}{arg1, arg2})
+	fake.createHealthCheckPolicyMutex.Unlock()
+	if stub != nil {
+		return stub(arg1, arg2)
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicyCallCount() int {
+	fake.createHealthCheckPolicyMutex.RLock()
+	defer fake.createHealthCheckPolicyMutex.RUnlock()
+	return len(fake.createHealthCheckPolicyArgsForCall)
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicyCalls(stub func(context.Context, *unstructured.Unstructured) error) {
+	fake.createHealthCheckPolicyMutex.Lock()
+	defer fake.createHealthCheckPolicyMutex.Unlock()
+	fake.CreateHealthCheckPolicyStub = stub
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicyArgsForCall(i int) (context.Context, *unstructured.Unstructured) {
+	fake.createHealthCheckPolicyMutex.RLock()
+	defer fake.createHealthCheckPolicyMutex.RUnlock()
+	argsForCall := fake.createHealthCheckPolicyArgsForCall[i]
+	return argsForCall.arg1, argsForCall.arg2
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicyReturns(result1 error) {
+	fake.createHealthCheckPolicyMutex.Lock()
+	defer fake.createHealthCheckPolicyMutex.Unlock()
+	fake.CreateHealthCheckPolicyStub = nil
+	fake.createHealthCheckPolicyReturns = struct {
+		result1 error
+	}{result1}
+}
+
+func (fake *PkgKubernetesClient) CreateHealthCheckPolicyReturnsOnCall(i int, result1 error) {
+	fake.createHealthCheckPolicyMutex.Lock()
+	defer fake.createHealthCheckPolicyMutex.Unlock()
+	fake.CreateHealthCheckPolicyStub = nil
+	if fake.createHealthCheckPolicyReturnsOnCall == nil {
+		fake.createHealthCheckPolicyReturnsOnCall = make(map[int]struct {
+			result1 error
+		})
+	}
+	fake.createHealthCheckPolicyReturnsOnCall[i] = struct {
 		result1 error
 	}{result1}
 }

@@ -49,6 +49,7 @@ type application struct {
 	TLSSecretName          string        `required:"false" arg:"tls-secret-name"            env:"TLS_SECRET_NAME"            usage:"k8s backend: wildcard certificate Secret for the ingress domain"`
 	WorkerGatewayName      string        `required:"false" arg:"worker-gateway-name"        env:"WORKER_GATEWAY_NAME"        usage:"k8s backend: Gateway API gateway every worker HTTPRoute attaches to (empty keeps the per-worker Ingress)"`
 	WorkerGatewayNamespace string        `required:"false" arg:"worker-gateway-namespace"   env:"WORKER_GATEWAY_NAMESPACE"   usage:"k8s backend: namespace of the worker gateway (empty = the worker namespace)"`
+	WorkerHealthCheckPath  string        `required:"false" arg:"worker-health-check-path"   env:"WORKER_HEALTH_CHECK_PATH"   usage:"k8s backend: gateway mode only — request path of the per-worker GKE HealthCheckPolicy (empty = none; e.g. /healthz)"`
 	WorkerPriority         string        `required:"false" arg:"worker-priority-class"      env:"WORKER_PRIORITY_CLASS"      usage:"k8s backend: PriorityClass every worker pod runs under (empty keeps the template's)"`
 	EgressAllow            string        `required:"false" arg:"egress-allow"               env:"EGRESS_ALLOW"               usage:"k8s backend: comma-separated destinations every worker may reach besides DNS, each namespace[/key=value]:port for an in-cluster pod or cidr=<CIDR>:port for an external range"`
 	MountAllow             string        `required:"false" arg:"mount-allow"                env:"MOUNT_ALLOW"                usage:"docker backend: comma-separated absolute host paths a caller may declare as mounts (empty allows none)"`
@@ -309,6 +310,7 @@ func (a *application) kubernetesBackend(
 	config.TLSSecretName = a.TLSSecretName
 	config.WorkerGatewayName = a.WorkerGatewayName
 	config.WorkerGatewayNamespace = a.WorkerGatewayNamespace
+	config.WorkerHealthCheckPath = a.WorkerHealthCheckPath
 	config.EgressAllow = egressAllow
 	config.WorkerPriorityClass = a.WorkerPriority
 	return pkg.NewKubernetesBackend(

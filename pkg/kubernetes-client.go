@@ -32,6 +32,13 @@ var httpRouteResource = schema.GroupVersionResource{
 	Resource: "httproutes",
 }
 
+// healthCheckPolicyResource identifies the GKE HealthCheckPolicy resource for the dynamic client.
+var healthCheckPolicyResource = schema.GroupVersionResource{
+	Group:    "networking.gke.io",
+	Version:  "v1",
+	Resource: "healthcheckpolicies",
+}
+
 // kubernetesClient is the KubernetesClient backed by client-go. Config is the agent
 // executor's own custom resource, so it goes through that repo's generated typed clientset
 // rather than the dynamic client: every field is a checked Go field, never a string lookup.
@@ -172,6 +179,20 @@ func (c *kubernetesClient) CreateHTTPRoute(ctx context.Context, route *gatewayv1
 		Namespace(c.namespace).
 		Create(ctx, &unstructured.Unstructured{Object: object}, metav1.CreateOptions{}); err != nil {
 		return errors.Wrapf(ctx, err, "create httproute %s failed", route.Name)
+	}
+	return nil
+}
+
+// CreateHealthCheckPolicy creates a GKE HealthCheckPolicy (networking.gke.io/v1) through the
+// dynamic client — the GKE CRD has no client-go typed package in this repo's dependencies.
+func (c *kubernetesClient) CreateHealthCheckPolicy(
+	ctx context.Context,
+	policy *unstructured.Unstructured,
+) error {
+	if _, err := c.dynamic.Resource(healthCheckPolicyResource).
+		Namespace(c.namespace).
+		Create(ctx, policy, metav1.CreateOptions{}); err != nil {
+		return errors.Wrapf(ctx, err, "create health check policy %s failed", policy.GetName())
 	}
 	return nil
 }
