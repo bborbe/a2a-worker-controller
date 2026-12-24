@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## v0.29.0
 
 - feat: **per-worker exposure through a Gateway API `HTTPRoute`.** `WORKER_GATEWAY_NAME` (and `WORKER_GATEWAY_NAMESPACE`) switch the k8s backend from a per-worker `Ingress` to a per-worker `HTTPRoute` attached to that Gateway — for a cluster whose edge is a Gateway (octopus-dev's `gateway-gke-private`) and which runs no `traefik` ingress controller; `TLS_SECRET_NAME` is no longer required when a gateway is set. The route is created through the dynamic client, because the gateway-api generated clientset pins an older structured-merge-diff than this repo's k8s.io.
 
