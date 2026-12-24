@@ -396,6 +396,8 @@ var _ = Describe("KubernetesBackend with a worker gateway", func() {
 		Expect(client.CreateHTTPRouteCallCount()).To(Equal(1))
 		Expect(client.CreateIngressCallCount()).To(Equal(0))
 		_, route := client.CreateHTTPRouteArgsForCall(0)
+		Expect(route.TypeMeta.Kind).To(Equal("HTTPRoute"))
+		Expect(route.TypeMeta.APIVersion).To(Equal("gateway.networking.k8s.io/v1"))
 		Expect(route.Spec.ParentRefs).To(HaveLen(1))
 		Expect(route.Spec.ParentRefs[0].Name).To(Equal(
 			gatewayv1.ObjectName("gateway-gke-private"),

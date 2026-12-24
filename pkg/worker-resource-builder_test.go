@@ -310,6 +310,8 @@ var _ = Describe("WorkerResourceBuilder", func() {
 			gatewayBuilder := pkg.NewWorkerResourceBuilder(config)
 			route := gatewayBuilder.BuildHTTPRoute(storedWorkerConfig(gatewayBuilder))
 			host := "a2a-worker-abcd." + testIngressDomain
+			Expect(route.TypeMeta.APIVersion).To(Equal("gateway.networking.k8s.io/v1"))
+			Expect(route.TypeMeta.Kind).To(Equal("HTTPRoute"))
 			Expect(route.Spec.ParentRefs).To(HaveLen(1))
 			Expect(*route.Spec.ParentRefs[0].Group).To(Equal(
 				gatewayv1.Group("gateway.networking.k8s.io"),

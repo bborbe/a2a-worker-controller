@@ -249,6 +249,10 @@ func (b *workerResourceBuilder) BuildHTTPRoute(owner agentv1.Config) *gatewayv1.
 	port := gatewayv1.PortNumber(kubernetesWorkerPort)
 	host := gatewayv1.Hostname(b.host(owner.Name))
 	return &gatewayv1.HTTPRoute{
+		TypeMeta: metav1.TypeMeta{
+			APIVersion: gatewayv1.GroupVersion.String(),
+			Kind:       "HTTPRoute",
+		},
 		ObjectMeta: meta,
 		Spec: gatewayv1.HTTPRouteSpec{
 			CommonRouteSpec: gatewayv1.CommonRouteSpec{

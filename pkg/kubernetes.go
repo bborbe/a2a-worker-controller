@@ -48,7 +48,9 @@ type KubernetesConfig struct {
 	// HTTPRoute — for a cluster whose edge is a Gateway rather than an ingress controller.
 	WorkerGatewayName string
 	// WorkerGatewayNamespace is the namespace of WorkerGatewayName. Empty means the worker's
-	// own namespace (the Gateway must then live there).
+	// own namespace (the Gateway must then live there). A cross-namespace parentRef needs no
+	// ReferenceGrant — Gateway API governs Route attachment through the Gateway listener's
+	// allowedRoutes.namespaces — but the listener must allow routes from the worker namespace.
 	WorkerGatewayNamespace string
 	// WorkerPriorityClass is the PriorityClass every worker pod runs under. Empty keeps the
 	// template's class. It exists because a class carries its own ResourceQuota on the cluster:
