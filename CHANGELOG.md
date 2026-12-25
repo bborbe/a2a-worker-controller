@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## v0.31.1
 
 - fix: fetch tags in the cluster build clone initContainer (`--tags`), so `BUILD_GIT_VERSION` and the image's `org.opencontainers.image.version` label resolve the release tag instead of a short commit SHA.
 
