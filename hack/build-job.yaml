@@ -58,7 +58,7 @@ spec:
               set -eu
               git init -q /src
               git -C /src remote add origin "$1"
-              git -C /src fetch -q --depth=1 origin "$2"
+              git -C /src fetch -q --depth=1 --tags -- origin "$2"
               git -C /src checkout -q --detach FETCH_HEAD
               git -C /src log -1 --format=%ct > /meta/source-date-epoch
               git -C /src rev-parse --short HEAD > /meta/git-commit
