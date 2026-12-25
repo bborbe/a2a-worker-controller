@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## v0.31.0
 
 - feat: log one `a2a control call` info line per successful control call with its `operation` and `worker_id`, so a spawn's worker id can be reconciled against the controller logs (`kubectl logs deploy/... | grep <worker_id>`); previously the controller logged only startup and failures.
 
