@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/bborbe/errors"
-	vaultconfig "github.com/bborbe/vault-cli/pkg/config"
+	vaultconfig "github.com/bborbe/vault/pkg/config"
 	"gopkg.in/yaml.v3"
 )
 

@@ -18,7 +18,7 @@ import (
 
 	"github.com/bborbe/errors"
 	libtime "github.com/bborbe/time"
-	vaultconfig "github.com/bborbe/vault-cli/pkg/config"
+	vaultconfig "github.com/bborbe/vault/pkg/config"
 )
 
 const (

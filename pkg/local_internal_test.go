@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	vaultconfig "github.com/bborbe/vault-cli/pkg/config"
+	vaultconfig "github.com/bborbe/vault/pkg/config"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )

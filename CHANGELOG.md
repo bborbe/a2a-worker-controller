@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 Please choose versions by [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+- refactor: switch vault library imports from github.com/bborbe/vault-cli/pkg/config to github.com/bborbe/vault/pkg/config and bump github.com/bborbe/agent-task-executor to v0.77.0 (uses github.com/bborbe/vault, drops vault-cli)
+
 ## v0.31.1
 
 - fix: fetch tags in the cluster build clone initContainer (`--tags`), so `BUILD_GIT_VERSION` and the image's `org.opencontainers.image.version` label resolve the release tag instead of a short commit SHA.
