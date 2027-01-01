@@ -4,20 +4,20 @@ go 1.27.5
 
 require (
 	github.com/a2aproject/a2a-go/v2 v2.9.0
-	github.com/bborbe/agent-task-executor v0.77.0
-	github.com/bborbe/errors v1.7.4
-	github.com/bborbe/http v1.29.1
-	github.com/bborbe/log v1.7.11
-	github.com/bborbe/metrics v0.6.17
-	github.com/bborbe/run v1.13.2
-	github.com/bborbe/sentry v1.11.3
-	github.com/bborbe/service v1.12.3
+	github.com/bborbe/agent-task-executor v0.78.2
+	github.com/bborbe/errors v1.7.5
+	github.com/bborbe/http v1.29.4
+	github.com/bborbe/log v1.7.13
+	github.com/bborbe/metrics v0.6.19
+	github.com/bborbe/run v1.13.3
+	github.com/bborbe/sentry v1.11.5
+	github.com/bborbe/service v1.12.6
 	github.com/bborbe/time v1.27.33
-	github.com/bborbe/vault v0.7.0
+	github.com/bborbe/vault v0.13.1
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/mux v1.8.1
-	github.com/onsi/ginkgo/v2 v2.40.2
-	github.com/onsi/gomega v1.47.4
+	github.com/onsi/ginkgo/v2 v2.41.1
+	github.com/onsi/gomega v1.47.7
 	github.com/prometheus/client_golang v1.25.0
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/api v0.39.0-alpha.0
@@ -28,36 +28,35 @@ require (
 
 require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
-	github.com/bborbe/argument/v2 v2.13.15 // indirect
+	github.com/bborbe/argument/v2 v2.13.16 // indirect
 	github.com/bborbe/collection v1.21.12 // indirect
-	github.com/bborbe/k8s v1.17.1 // indirect
-	github.com/bborbe/kv v1.21.34 // indirect
+	github.com/bborbe/k8s v1.17.3 // indirect
+	github.com/bborbe/kv v1.21.35 // indirect
 	github.com/bborbe/math v1.4.24 // indirect
-	github.com/bborbe/parse v1.12.12 // indirect
-	github.com/bborbe/validation v1.5.15 // indirect
+	github.com/bborbe/parse v1.12.13 // indirect
+	github.com/bborbe/validation v1.5.16 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/fxamacker/cbor/v2 v2.10.0 // indirect
 	github.com/getsentry/sentry-go v0.50.1 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
-	github.com/go-openapi/jsonpointer v1.0.4 // indirect
-	github.com/go-openapi/jsonreference v1.0.3 // indirect
-	github.com/go-openapi/swag/conv v0.29.3 // indirect
-	github.com/go-openapi/swag/jsonutils v0.29.3 // indirect
-	github.com/go-openapi/swag/pools v0.29.3 // indirect
-	github.com/go-openapi/swag/typeutils v0.29.3 // indirect
+	github.com/go-openapi/jsonpointer v1.0.6 // indirect
+	github.com/go-openapi/jsonreference v1.0.5 // indirect
+	github.com/go-openapi/swag/jsonutils v0.32.0 // indirect
+	github.com/go-openapi/swag/pools v0.32.0 // indirect
+	github.com/go-openapi/swag/typeutils v0.32.0 // indirect
 	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
 	github.com/golang/glog v1.2.5 // indirect
-	github.com/google/gnostic-models v0.7.2 // indirect
+	github.com/google/gnostic-models v0.7.3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
+	github.com/google/pprof v0.0.0-20261230204839-d7239a2d8d7f // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/pandatix/go-abnf v0.5.5 // indirect
+	github.com/pandatix/go-abnf v0.6.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
-	github.com/prometheus/common v0.74.0 // indirect
+	github.com/prometheus/common v0.75.0 // indirect
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
@@ -80,7 +79,7 @@ require (
 	k8s.io/apiextensions-apiserver v0.39.0-alpha.0 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 	k8s.io/kube-openapi v0.0.0-20261124193638-7c5f465a2be7 // indirect
-	k8s.io/utils v0.0.0-20261203222508-229abab9d2c4 // indirect
+	k8s.io/utils v0.0.0-20261228143213-df350c747765 // indirect
 	sigs.k8s.io/json v0.0.0-20260909141634-11ed52e25bc5 // indirect
 	sigs.k8s.io/randfill v1.0.0 // indirect
 	sigs.k8s.io/structured-merge-diff/v7 v7.0.1 // indirect
